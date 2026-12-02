@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Everyday Diet Planner</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f8f4;
+    color: #26352c;
+}
+
+header {
+    background: linear-gradient(120deg,#237a57,#60b88a);
+    color: white;
+    padding: 30px 7%;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+header p {
+    opacity: .95;
+}
+
+nav {
+    background: white;
+    padding: 15px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px #0000000c;
+}
+
+nav a {
+    color: #28734f;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+main {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+h2 {
+    margin-bottom: 18px;
+    color: #237a57;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    box-shadow: 0 3px 12px #0000000b;
+    margin-bottom: 22px;
+}
+
+.date-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+input, select, textarea {
+    padding: 12px;
+    border: 1px solid #d5dfd8;
+    border-radius: 8px;
+    font-size: 15px;
+    width: 100%;
+    background: white;
+    color: #26352c;
+}
+
+label {
+    display: block;
+    margin: 12px 0 6px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #27865c;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #176b45;
+}
+
+button.delete {
+    background: #dc6565;
+}
+
+button.edit {
+    background: #5586c9;
+}
+
+button.secondary {
+    background: #718279;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 20px;
+}
+
+.meal-card {
+    border-left: 5px solid #58aa7d;
+}
+
+.meal-title {
+    font-size: 19px;
+    margin-bottom: 14px;
+}
+
+.food-item {
+    background: #f3f8f3;
+    padding: 13px;
+    border-radius: 9px;
+    margin: 10px 0;
+}
+
+.food-item strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.food-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.food-actions button {
+    padding: 7px 12px;
+}
+
+.progress {
+    height: 12px;
+    background: #e3ece5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #43a977;
+    transition: .3s;
+}
+
+.water-count {
+    font-size: 27px;
+    color: #25865c;
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.water-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.suggestion {
+    background: #f0f8f1;
+    padding: 12px;
+    border-radius: 8px;
+    margin: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+footer {
+    text-align: center;
+    background: #237a57;
+    color: white;
+    padding: 22px;
+    margin-top: 40px;
+}
+
+#message {
+    color: #237a57;
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+@media(max-width:700px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 25px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🥗 Everyday Diet Planner</h1>
+    <p>Eat well, stay refreshed and build healthy everyday habits!</p>
+</header>
+
+<nav>
+    <strong>🌿 My Daily Planner</strong>
+    <div>
+        <a href="#planner">Meals</a> &nbsp; | &nbsp;
+        <a href="#water">Water</a> &nbsp; | &nbsp;
+        <a href="#suggestions">Ideas</a>
+    </div>
+</nav>
+
+<main>
+
+<!-- DATE -->
+<section class="card">
+    <div class="date-row">
+        <div>
+            <h2>Welcome! 👋</h2>
+            <p>Plan your meals for the day.</p>
+        </div>
+        <input type="date" id="planDate" style="max-width:190px">
+    </div>
+</section>
+
+<!-- DAILY PROGRESS -->
+<section class="card">
+    <h2>📊 Daily Progress</h2>
+    <p id="progressText">0 of 4 meals planned</p>
+    <div class="progress">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <p id="progressMessage">Start planning your meals!</p>
+</section>
+
+<!-- MEAL PLANNER -->
+<section id="planner">
+    <h2>🍽️ Your Meal Planner</h2>
+
+    <div class="grid" id="mealContainer"></div>
+</section>
+
+<!-- ADD FOOD -->
+<section class="card">
+    <h2>➕ Add a Meal</h2>
+
+    <form id="mealForm">
+        <label>Select meal</label>
+        <select id="mealType" required>
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch">Lunch</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Dinner">Dinner</option>
+        </select>
+
+        <label>Food name</label>
+        <input id="foodName" placeholder="Example: Vegetable rice" required>
+
+        <label>Additional details (optional)</label>
+        <input id="foodDetails" placeholder="Example: With curd and salad">
+
+        <button type="submit" style="margin-top:15px">
+            Add to Planner
+        </button>
+    </form>
+
+    <p id="message"></p>
+</section>
+
+<!-- WATER TRACKER -->
+<section class="card" id="water">
+    <h2>💧 Water Tracker</h2>
+    <p>Keep water nearby and drink regularly throughout the day.</p>
+
+    <div class="water-count">
+        <span id="waterCount">0</span> glasses
+    </div>
+
+    <div class="water-buttons">
+        <button onclick="changeWater(1)">+ Add glass</button>
+        <button class="secondary" onclick="changeWater(-1)">- Remove glass</button>
+        <button class="delete" onclick="resetWater()">Reset</button>
+    </div>
+</section>
+
+<!-- SUGGESTIONS -->
+<section class="card" id="suggestions">
+    <h2>💡 Food Ideas</h2>
+    <p>Explore some simple meal ideas and add them to your planner.</p>
+    <div id="suggestionContainer"></div>
+</section>
+
+<!-- RESET -->
+<section class="card">
+    <h2>⚙️ Manage Your Planner</h2>
+    <p>Clear the selected day's plan if you want to start again.</p>
+    <button class="delete" onclick="clearPlan()">Clear Today's Plan</button>
+</section>
+
+</main>
+
+<footer>
+    <h3>🥑 Everyday Diet Planner</h3>
+    <p>Healthy habits begin with everyday choices.</p>
+    <p>Made with ❤️ for a healthier lifestyle</p>
+</footer>
+
+<script>
+
+// DATA
+const meals = ["Breakfast","Lunch","Snacks","Dinner"];
+
+const ideas = [
+    {name:"Idli with sambar", type:"Breakfast"},
+    {name:"Vegetable upma", type:"Breakfast"},
+    {name:"Dosa with chutney", type:"Breakfast"},
+    {name:"Rice, dal and vegetables", type:"Lunch"},
+    {name:"Vegetable pulao with curd", type:"Lunch"},
+    {name:"Chapati with paneer curry", type:"Dinner"},
+    {name:"Vegetable khichdi", type:"Dinner"},
+    {name:"Fruit and nuts", type:"Snacks"},
+    {name:"Roasted chana", type:"Snacks"},
+    {name:"Corn chaat", type:"Snacks"}
+];
+
+let currentDate = new Date().toLocaleDateString("en-CA");
+let plan = {};
+let water = 0;
+let editingId = null;
+
+// DATE INITIALIZATION
+const dateInput = document.getElementById("planDate");
+dateInput.value = currentDate;
+
+function getStorageKey(date) {
+    return "dietPlanner_" + date;
+}
+
+function loadPlan() {
+    currentDate = dateInput.value;
+
+    const saved = localStorage.getItem(getStorageKey(currentDate));
+
+    if (saved) {
+        const data = JSON.parse(saved);
+        plan = data.plan || {};
+        water = data.water || 0;
+    } else {
+        plan = {};
+        water = 0;
+    }
+
+    meals.forEach(m => {
+        if (!Array.isArray(plan[m])) plan[m] = [];
+    });
+
+    savePlan();
+    render();
+}
+
+function savePlan() {
+    localStorage.setItem(
+        getStorageKey(currentDate),
+        JSON.stringify({plan, water})
+    );
+}
+
+// RENDER MEALS
+function render() {
+    const container = document.getElementById("mealContainer");
+    container.innerHTML = "";
+
+    meals.forEach(meal => {
+        const items = plan[meal] || [];
+
+        let html = `
+            <div class="card meal-card">
+                <h3 class="meal-title">${mealEmoji(meal)} ${meal}</h3>
+                <p>${items.length} item(s) planned</p>
+        `;
+
+        if (items.length === 0) {
+            html += "<p style='margin-top:12px;color:#888'>No food added yet.</p>";
+        }
+
+        items.forEach(item => {
+            html += `
+                <div class="food-item">
+                    <strong>${escapeHTML(item.name)}</strong>
+                    <p>${escapeHTML(item.details || "")}</p>
+                    <div class="food-actions">
+                        <button class="edit"
+                            onclick="editFood('${meal}',${item.id})">Edit</button>
+                        <button class="delete"
+                            onclick="deleteFood('${meal}',${item.id})">Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += "</div>";
+        container.innerHTML += html;
+    });
+
+    updateProgress();
+    document.getElementById("waterCount").textContent = water;
+}
+
+function mealEmoji(meal) {
+    return {
+        Breakfast:"🌅",
+        Lunch:"☀️",
+        Snacks:"🍎",
+        Dinner:"🌙"
+    }[meal];
+}
+
+// ADD OR EDIT FOOD
+document.getElementById("mealForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const meal = document.getElementById("mealType").value;
+    const name = document.getElementById("foodName").value.trim();
+    const details = document.getElementById("foodDetails").value.trim();
+
+    if (!name) return;
+
+    if (editingId !== null) {
+        const item = plan[meal].find(x => x.id === editingId);
+
+        if (item) {
+            item.name = name;
+            item.details = details;
+        }
+
+        editingId = null;
+        document.querySelector("#mealForm button").textContent = "Add to Planner";
+
+    } else {
+        plan[meal].push({
+            id: Date.now(),
+            name,
+            details
+        });
+    }
+
+    savePlan();
+    render();
+    this.reset();
+
+    document.getElementById("message").textContent =
+        "Your meal has been saved successfully! ✓";
+});
+
+function editFood(meal, id) {
+    const item = plan[meal].find(x => x.id === id);
+
+    if (!item) return;
+
+    document.getElementById("mealType").value = meal;
+    document.getElementById("foodName").value = item.name;
+    document.getElementById("foodDetails").value = item.details;
+
+    editingId = id;
+    document.querySelector("#mealForm button").textContent = "Update Meal";
+
+    document.getElementById("mealForm").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteFood(meal, id) {
+    plan[meal] = plan[meal].filter(x => x.id !== id);
+    savePlan();
+    render();
+}
+
+// PROGRESS
+function updateProgress() {
+    const completed = meals.filter(m => plan[m].length > 0).length;
+    const percent = (completed / 4) * 100;
+
+    document.getElementById("progressText").textContent =
+        completed + " of 4 meals planned";
+
+    document.getElementById("progressFill").style.width = percent + "%";
+
+    document.getElementById("progressMessage").textContent =
+        completed === 4 ? "All meal sections have been planned! 🎉" :
+        "Keep going! You can plan the remaining meals.";
+}
+
+// WATER
+function changeWater(amount) {
+    water = Math.max(0, water + amount);
+    savePlan();
+    render();
+}
+
+function resetWater() {
+    water = 0;
+    savePlan();
+    render();
+}
+
+// FOOD SUGGESTIONS
+function renderSuggestions() {
+    const container = document.getElementById("suggestionContainer");
+    container.innerHTML = "";
+
+    ideas.forEach((idea, index) => {
+        const div = document.createElement("div");
+        div.className = "suggestion";
+
+        const span = document.createElement("span");
+        span.textContent = idea.name + " (" + idea.type + ")";
+
+        const button = document.createElement("button");
+        button.textContent = "Add +";
+        button.onclick = () => addSuggestion(index);
+
+        div.append(span, button);
+        container.appendChild(div);
+    });
+}
+
+function addSuggestion(index) {
+    const idea = ideas[index];
+
+    plan[idea.type].push({
+        id: Date.now(),
+        name: idea.name,
+        details: "Suggested meal"
+    });
+
+    savePlan();
+    render();
+
+    document.getElementById("message").textContent =
+        "Food idea added to your planner! ✓";
+}
+
+// SAFE TEXT DISPLAY
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function(char) {
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#39;"
+        }[char];
+    });
+}
+
+// CLEAR PLAN
+function clearPlan() {
+    if (!confirm("Are you sure you want to clear this day's plan?")) return;
+
+    plan = {
+        Breakfast:[],
+        Lunch:[],
+        Snacks:[],
+        Dinner:[]
+    };
+
+    water = 0;
+    editingId = null;
+
+    savePlan();
+    render();
+
+    document.getElementById("mealForm").reset();
+    document.querySelector("#mealForm button").textContent = "Add to Planner";
+    document.getElementById("message").textContent = "Daily plan cleared!";
+}
+
+// CHANGE DATE
+dateInput.addEventListener("change", function() {
+    if (!this.value) return;
+    editingId = null;
+    document.getElementById("mealForm").reset();
+    document.querySelector("#mealForm button").textContent = "Add to Planner";
+    document.getElementById("message").textContent = "";
+    loadPlan();
+});
+
+// START WEBSITE
+loadPlan();
+renderSuggestions();
+
+</script>
+
+</body>
+</html>
